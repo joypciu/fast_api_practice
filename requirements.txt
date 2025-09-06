@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pymongo
+python-dotenv
+beanie>=2.0.0
+pydantic>=2.0
+python-multipart
+PyJWT
+redis
+
+# Testing Dependencies
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.0.0
+httpx>=0.24.0

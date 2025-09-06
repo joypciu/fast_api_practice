@@ -1,0 +1,46 @@
+services: # Section for defining services (containers).
+  mongodb: # Name of the MongoDB service.
+    image: mongo # Use the official MongoDB image version.
+    container_name: pratice # Name the container.
+    restart: always # Restart if it crashes.
+    ports: # Expose ports.
+      - '27017:27017' # Map host port 27017 to container port 27017.
+    volumes: # Persist data.
+      - mongo_data:/data/db # Mount a volume for database files.
+    env_file: # Load environment variables.
+      - .env # From .env file.
+
+  redis: # Redis service for caching
+    image: redis
+    container_name: redis-practice
+    restart: always
+    ports:
+      - '6379:6379'
+
+  fastapi: # Name of the FastAPI service.
+    build: . # Build from the current directory (using Dockerfile).
+    container_name: fastapi-practice # Name the container.
+    restart: always # Restart if crashes.
+    depends_on: # Start after...
+      - mongodb # MongoDB is ready.
+      - redis # Redis is ready.
+    env_file: # Load env vars.
+      - .env
+    # ports:  # Commented out - accessed via Nginx
+    #   - '8000:8000'  # Map host 8000 to container 8000.
+    volumes: # Mount code for development.
+      - .:/app # Sync current folder to /app in container.
+
+  nginx: # Nginx reverse proxy
+    image: nginx
+    container_name: nginx-practice
+    restart: always
+    ports:
+      - '80:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - fastapi
+
+volumes: # Define named volumes.
+  mongo_data: # For persisting MongoDB data.
