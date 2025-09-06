@@ -1,6 +1,6 @@
 services: # Section for defining services (containers).
   mongodb: # Name of the MongoDB service.
-    image: mongo # Use the official MongoDB image version.
+    image: mongo:8.0 # Use the official MongoDB image version.
     container_name: pratice # Name the container.
     restart: always # Restart if it crashes.
     ports: # Expose ports.
@@ -9,21 +9,35 @@ services: # Section for defining services (containers).
       - mongo_data:/data/db # Mount a volume for database files.
     env_file: # Load environment variables.
       - .env # From .env file.
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   redis: # Redis service for caching
-    image: redis
+    image: redis:7-alpine
     container_name: redis-practice
     restart: always
     ports:
       - '6379:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   fastapi: # Name of the FastAPI service.
     build: . # Build from the current directory (using Dockerfile).
     container_name: fastapi-practice # Name the container.
     restart: always # Restart if crashes.
-    depends_on: # Start after...
-      - mongodb # MongoDB is ready.
-      - redis # Redis is ready.
+    depends_on: # Start after services are healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     env_file: # Load env vars.
       - .env
     # ports:  # Commented out - accessed via Nginx
